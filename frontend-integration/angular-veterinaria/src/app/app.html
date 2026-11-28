@@ -1,0 +1,359 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">✚</span>
+      <span>Vet<span class="brand-light">Care</span><small>CLÍNICA VETERINARIA</small></span>
+    </div>
+
+    <div class="side-label">GESTIÓN</div>
+    <button [class.active]="seccion === 'inicio'" (click)="cambiar('inicio')"><span>⌂</span> Resumen</button>
+    <button [class.active]="seccion === 'pacientes'" (click)="cambiar('pacientes')"><span>♡</span> Propietarios y mascotas</button>
+    <button [class.active]="seccion === 'citas'" (click)="cambiar('citas')"><span>▦</span> Citas</button>
+    <button [class.active]="seccion === 'historias'" (click)="cambiar('historias')"><span>▤</span> Historias clínicas</button>
+    <button [class.active]="seccion === 'inventario'" (click)="cambiar('inventario')"><span>▣</span> Inventario</button>
+
+    <div class="sidebar-bottom">
+      <div class="avatar">MF</div>
+      <div><strong>Max Flores</strong><small>Administrador</small></div>
+      <span class="online"></span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumb">Clínica veterinaria <span>/</span> Resumen</div>
+        <h1>
+          {{ seccion === 'inicio' ? 'Panel de control' :
+             seccion === 'pacientes' ? 'Propietarios y mascotas' :
+             seccion === 'citas' ? 'Agenda de citas' :
+             seccion === 'historias' ? 'Historias clínicas' : 'Control de inventario' }}
+        </h1>
+      </div>
+      <div class="top-actions">
+        <span class="today">{{ cargando() ? 'Actualizando…' : 'Sistema conectado' }}</span>
+        <button class="refresh" aria-label="Actualizar" (click)="cargarTodo()">↻</button>
+        <div class="user-mini">MF</div>
+      </div>
+    </header>
+
+    @if (mensaje) {
+      <div class="notice success">✓ {{ mensaje }}</div>
+    }
+    @if (error) {
+      <div class="notice danger">{{ error }} <button (click)="error = ''">×</button></div>
+    }
+
+    @if (seccion === 'inicio') {
+      <section class="welcome">
+        <div>
+          <span class="eyebrow">SÁBADO, 28 DE NOVIEMBRE</span>
+          <h2>Hola, Max <span>👋</span></h2>
+          <p>Este es el resumen de actividad de tu clínica.</p>
+        </div>
+        <div class="welcome-icon">🐾</div>
+      </section>
+
+      <section class="stats">
+        <article class="stat-card">
+          <span class="stat-icon lavender">♡</span>
+          <div><small>Mascotas registradas</small><strong>{{ mascotas.length }}</strong><span class="stat-note">Pacientes activos</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon mint">▦</span>
+          <div><small>Citas registradas</small><strong>{{ citas.length }}</strong><span class="stat-note">Agenda de la clínica</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon peach">▤</span>
+          <div><small>Atenciones clínicas</small><strong>{{ atenciones.length }}</strong><span class="stat-note">Historias registradas</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon yellow">!</span>
+          <div><small>Alertas de inventario</small><strong>{{ alertas }}</strong><span class="stat-note">Productos en nivel mínimo</span></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <div><h3>Próximas citas</h3><p>Reservas registradas en el sistema</p></div>
+            <button class="text-button" (click)="cambiar('citas')">Ver agenda →</button>
+          </div>
+
+          @if (citas.length) {
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>CÓDIGO</th><th>MASCOTA</th><th>VETERINARIO</th><th>FECHA Y HORA</th><th>ESTADO</th></tr></thead>
+                <tbody>
+                  @for (c of citas; track c.id) {
+                    <tr>
+                      <td class="code">{{ c.codigoReserva }}</td>
+                      <td><strong>{{ c.mascota?.nombre }}</strong><small class="subline">{{ c.mascota?.especie }}</small></td>
+                      <td>{{ c.veterinario?.nombres }} {{ c.veterinario?.apellidos }}</td>
+                      <td>{{ c.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                      <td><span class="pill green">{{ c.estado || 'PROGRAMADA' }}</span></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <div class="empty">Todavía no hay citas registradas.</div>
+          }
+        </article>
+
+        <article class="panel stock-panel">
+          <div class="panel-head">
+            <div><h3>Inventario</h3><p>Estado de productos</p></div>
+            <button class="text-button" (click)="cambiar('inventario')">Ver todo →</button>
+          </div>
+
+          @for (p of productos; track p.id) {
+            <div class="stock-row">
+              <span class="product-dot">✚</span>
+              <div class="product-info"><strong>{{ p.nombre }}</strong><small>Stock mínimo: {{ p.stockMinimo }}</small></div>
+              <span class="pill" [class.red]="stockBajo(p)" [class.green]="!stockBajo(p)">{{ p.stockActual }} un.</span>
+            </div>
+          }
+          @if (!productos.length) {
+            <div class="empty">No hay productos.</div>
+          }
+        </article>
+      </section>
+    }
+
+    @if (seccion === 'pacientes') {
+      <section class="content-grid forms-grid">
+        <article class="panel">
+          <div class="panel-head"><div><h3>Registrar propietario</h3><p>Datos de contacto del responsable</p></div><span class="form-icon">♙</span></div>
+          <form (ngSubmit)="registrarPropietario()">
+            <div class="field-row">
+              <label>DNI *<input name="dni" [(ngModel)]="formPropietario.dni" required maxlength="12" placeholder="Ej. 45879632"></label>
+              <label>Nombres *<input name="nombres" [(ngModel)]="formPropietario.nombres" required placeholder="Nombres"></label>
+            </div>
+            <div class="field-row">
+              <label>Apellidos *<input name="apellidos" [(ngModel)]="formPropietario.apellidos" required placeholder="Apellidos"></label>
+              <label>Teléfono<input name="telefono" [(ngModel)]="formPropietario.telefono" placeholder="999 999 999"></label>
+            </div>
+            <label>Correo electrónico<input name="email" type="email" [(ngModel)]="formPropietario.email" placeholder="correo@ejemplo.com"></label>
+            <label>Dirección<input name="direccion" [(ngModel)]="formPropietario.direccion" placeholder="Dirección del propietario"></label>
+            <button class="primary" type="submit">＋ Registrar propietario</button>
+          </form>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><h3>Registrar mascota</h3><p>Asocia la mascota a un propietario</p></div><span class="form-icon">♡</span></div>
+          <form (ngSubmit)="registrarMascota()">
+            <div class="field-row">
+              <label>Nombre *<input name="petName" [(ngModel)]="formMascota.nombre" required placeholder="Nombre de la mascota"></label>
+              <label>Especie *
+                <select name="species" [(ngModel)]="formMascota.especie">
+                  <option>Canino</option><option>Felino</option><option>Ave</option><option>Otro</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label>Raza<input name="breed" [(ngModel)]="formMascota.raza" placeholder="Raza"></label>
+              <label>Propietario *
+                <select name="owner" [(ngModel)]="formMascota.propietarioId" required>
+                  <option [ngValue]="0" disabled>Selecciona propietario</option>
+                  @for (p of propietarios; track p.id) {
+                    <option [ngValue]="p.id">{{ p.nombres }} {{ p.apellidos }} ({{ p.dni }})</option>
+                  }
+                </select>
+              </label>
+            </div>
+            <div class="field-row">
+              <label>Edad (años)<input name="age" type="number" min="0" [(ngModel)]="formMascota.edadAnios"></label>
+              <label>Peso (kg)<input name="weight" type="number" min="0.1" step="0.1" [(ngModel)]="formMascota.pesoKg"></label>
+            </div>
+            <button class="primary" type="submit">＋ Registrar mascota</button>
+          </form>
+        </article>
+      </section>
+
+      <article class="panel list-panel">
+        <div class="panel-head"><div><h3>Pacientes registrados</h3><p>{{ mascotas.length }} mascotas en el sistema</p></div></div>
+        @if (mascotas.length) {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>MASCOTA</th><th>ESPECIE / RAZA</th><th>EDAD</th><th>PESO</th><th>PROPIETARIO</th></tr></thead>
+              <tbody>
+                @for (m of mascotas; track m.id) {
+                  <tr>
+                    <td><strong>{{ m.nombre }}</strong></td>
+                    <td>{{ m.especie }}<small class="subline">{{ m.raza || 'Sin raza indicada' }}</small></td>
+                    <td>{{ m.edadAnios ?? '—' }} años</td>
+                    <td>{{ m.pesoKg ?? '—' }} kg</td>
+                    <td>{{ m.propietario?.nombres }} {{ m.propietario?.apellidos }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">Registra la primera mascota para verla aquí.</div>
+        }
+      </article>
+    }
+
+    @if (seccion === 'citas') {
+      <article class="panel form-panel">
+        <div class="panel-head"><div><h3>Agendar cita</h3><p>El sistema valida la disponibilidad del veterinario</p></div><span class="form-icon">▦</span></div>
+        <form class="wide-form" (ngSubmit)="agendarCita()">
+          <label>Mascota *
+            <select name="appointmentPet" [(ngModel)]="formCita.mascotaId" required>
+              <option [ngValue]="0" disabled>Selecciona mascota</option>
+              @for (m of mascotas; track m.id) {
+                <option [ngValue]="m.id">{{ m.nombre }} · {{ m.propietario?.nombres }} {{ m.propietario?.apellidos }}</option>
+              }
+            </select>
+          </label>
+          <label>Veterinario *
+            <select name="vet" [(ngModel)]="formCita.veterinarioId" required>
+              <option [ngValue]="0" disabled>Selecciona veterinario</option>
+              @for (v of veterinarios; track v.id) {
+                <option [ngValue]="v.id">{{ v.nombres }} {{ v.apellidos }} · {{ v.especialidad }}</option>
+              }
+            </select>
+          </label>
+          <label>Servicio *
+            <select name="service" [(ngModel)]="formCita.servicioId" required>
+              <option [ngValue]="0" disabled>Selecciona servicio</option>
+              @for (s of servicios; track s.id) {
+                <option [ngValue]="s.id">{{ s.nombre }} · S/ {{ s.precio }}</option>
+              }
+            </select>
+          </label>
+          <label>Fecha y hora *<input name="date" type="datetime-local" [(ngModel)]="formCita.fechaHoraInicio" required></label>
+          <button class="primary" type="submit">Agendar cita</button>
+        </form>
+      </article>
+
+      <article class="panel list-panel">
+        <div class="panel-head"><div><h3>Agenda</h3><p>{{ citas.length }} reservas registradas</p></div></div>
+        @if (citas.length) {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>CÓDIGO</th><th>MASCOTA</th><th>SERVICIO</th><th>VETERINARIO</th><th>FECHA Y HORA</th><th>ESTADO</th></tr></thead>
+              <tbody>
+                @for (c of citas; track c.id) {
+                  <tr>
+                    <td class="code">{{ c.codigoReserva }}</td>
+                    <td>{{ c.mascota?.nombre }}</td>
+                    <td>{{ c.servicio?.nombre }}</td>
+                    <td>{{ c.veterinario?.nombres }} {{ c.veterinario?.apellidos }}</td>
+                    <td>{{ c.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td><span class="pill green">{{ c.estado || 'PROGRAMADA' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">No hay citas todavía.</div>
+        }
+      </article>
+    }
+
+    @if (seccion === 'historias') {
+      <article class="panel form-panel">
+        <div class="panel-head"><div><h3>Registrar atención clínica</h3><p>La atención quedará asociada al historial de la mascota</p></div><span class="form-icon">▤</span></div>
+        <form class="wide-form" (ngSubmit)="registrarAtencion()">
+          <label>Mascota *
+            <select name="clinicalPet" [(ngModel)]="formAtencion.mascotaId" required>
+              <option [ngValue]="0" disabled>Selecciona mascota</option>
+              @for (m of mascotas; track m.id) { <option [ngValue]="m.id">{{ m.nombre }} · {{ m.especie }}</option> }
+            </select>
+          </label>
+          <label>Veterinario *
+            <select name="clinicalVet" [(ngModel)]="formAtencion.veterinarioId" required>
+              <option [ngValue]="0" disabled>Selecciona veterinario</option>
+              @for (v of veterinarios; track v.id) { <option [ngValue]="v.id">{{ v.nombres }} {{ v.apellidos }}</option> }
+            </select>
+          </label>
+          <label>Motivo *<input name="reason" [(ngModel)]="formAtencion.motivo" required placeholder="Motivo de consulta"></label>
+          <label>Diagnóstico *<input name="diagnosis" [(ngModel)]="formAtencion.diagnostico" required placeholder="Diagnóstico"></label>
+          <label>Tratamiento *<textarea name="treatment" [(ngModel)]="formAtencion.tratamiento" required rows="2" placeholder="Tratamiento indicado"></textarea></label>
+          <label>Receta médica<textarea name="prescription" [(ngModel)]="formAtencion.recetaMedica" rows="2" placeholder="Indicaciones (opcional)"></textarea></label>
+          <button class="primary" type="submit">Guardar atención</button>
+        </form>
+      </article>
+
+      <article class="panel list-panel">
+        <div class="panel-head"><div><h3>Atenciones registradas</h3><p>{{ atenciones.length }} historias clínicas</p></div></div>
+        @if (atenciones.length) {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>FECHA</th><th>MASCOTA</th><th>VETERINARIO</th><th>MOTIVO</th><th>DIAGNÓSTICO</th></tr></thead>
+              <tbody>
+                @for (a of atenciones; track a.id) {
+                  <tr>
+                    <td>{{ a.fechaAtencion | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ a.mascota?.nombre }}</td>
+                    <td>{{ a.veterinario?.nombres }} {{ a.veterinario?.apellidos }}</td>
+                    <td>{{ a.motivo }}</td>
+                    <td>{{ a.diagnostico }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">No hay atenciones registradas.</div>
+        }
+      </article>
+    }
+
+    @if (seccion === 'inventario') {
+      <article class="panel form-panel">
+        <div class="panel-head"><div><h3>Registrar movimiento</h3><p>Las salidas respetan el stock disponible</p></div><span class="form-icon">▣</span></div>
+        <form class="wide-form" (ngSubmit)="registrarMovimiento()">
+          <label>Producto *
+            <select name="product" [(ngModel)]="formMovimiento.productoId" required>
+              <option [ngValue]="0" disabled>Selecciona producto</option>
+              @for (p of productos; track p.id) { <option [ngValue]="p.id">{{ p.nombre }} · stock {{ p.stockActual }}</option> }
+            </select>
+          </label>
+          <label>Tipo de movimiento *
+            <select name="movementType" [(ngModel)]="formMovimiento.tipo">
+              <option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option>
+            </select>
+          </label>
+          <label>Cantidad *<input name="quantity" type="number" min="1" [(ngModel)]="formMovimiento.cantidad" required></label>
+          <button class="primary" type="submit">Registrar movimiento</button>
+        </form>
+      </article>
+
+      <article class="panel list-panel">
+        <div class="panel-head"><div><h3>Productos</h3><p>{{ productos.length }} productos en inventario</p></div></div>
+        @if (productos.length) {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUCTO</th><th>DESCRIPCIÓN</th><th>STOCK ACTUAL</th><th>STOCK MÍNIMO</th><th>PRECIO UNITARIO</th><th>ESTADO</th></tr></thead>
+              <tbody>
+                @for (p of productos; track p.id) {
+                  <tr>
+                    <td><strong>{{ p.nombre }}</strong></td>
+                    <td>{{ p.descripcion || '—' }}</td>
+                    <td>{{ p.stockActual }}</td>
+                    <td>{{ p.stockMinimo }}</td>
+                    <td>{{ p.precioUnitario | currency:'PEN':'S/ ' }}</td>
+                    <td><span class="pill" [class.red]="stockBajo(p)" [class.green]="!stockBajo(p)">{{ stockBajo(p) ? 'Stock bajo' : 'Disponible' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">No hay productos registrados.</div>
+        }
+      </article>
+    }
+
+    <footer>
+      VetCare · Sistema de gestión veterinaria
+      <span>PC03 · Backend e integración frontend</span>
+    </footer>
+  </main>
+</div>

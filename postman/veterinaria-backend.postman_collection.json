@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Sistema Veterinario - API REST",
+    "description": "Peticiones de ejemplo para los módulos de propietarios, mascotas, citas, atenciones e inventario. Requiere una instancia local de MySQL y el backend en ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "dniTest", "value": "" },
+    { "key": "appointmentDate", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Propietarios",
+      "item": [
+        {
+          "name": "CP-01 - Registrar propietario nuevo",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('dniTest', '9' + Math.floor(1000000 + Math.random() * 9000000));"] }
+          }, {
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Responde 201 Created', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('propietarioId', pm.response.json().id);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "RECEPCION" }],
+            "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{dniTest}}\",\n  \"nombres\": \"María\",\n  \"apellidos\": \"Rojas Salas\",\n  \"telefono\": \"987654321\",\n  \"email\": \"maria.rojas@example.com\",\n  \"direccion\": \"Lima\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/propietarios", "host": ["{{baseUrl}}"], "path": ["api", "propietarios"] }
+          }
+        },
+        {
+          "name": "CP-02 - Rechazar DNI duplicado",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "RECEPCION" }],
+            "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{dniTest}}\",\n  \"nombres\": \"María\",\n  \"apellidos\": \"Rojas Salas\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/propietarios", "host": ["{{baseUrl}}"], "path": ["api", "propietarios"] }
+          }
+        },
+        {
+          "name": "Listar propietarios",
+          "request": { "method": "GET", "header": [{ "key": "X-Rol-Usuario", "value": "RECEPCION" }], "url": { "raw": "{{baseUrl}}/api/propietarios", "host": ["{{baseUrl}}"], "path": ["api", "propietarios"] } }
+        }
+      ]
+    },
+    {
+      "name": "Mascotas",
+      "item": [
+        {
+          "name": "Registrar mascota de prueba",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "RECEPCION" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Luna\",\n  \"especie\": \"Felino\",\n  \"raza\": \"Mestiza\",\n  \"edadAnios\": 2,\n  \"pesoKg\": 4.2,\n  \"propietarioId\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/mascotas", "host": ["{{baseUrl}}"], "path": ["api", "mascotas"] }
+          }
+        },
+        {
+          "name": "Listar mascotas",
+          "request": { "method": "GET", "header": [{ "key": "X-Rol-Usuario", "value": "RECEPCION" }], "url": { "raw": "{{baseUrl}}/api/mascotas", "host": ["{{baseUrl}}"], "path": ["api", "mascotas"] } }
+        }
+      ]
+    },
+    {
+      "name": "Agenda",
+      "item": [
+        {
+          "name": "CP-03 - Agendar cita en horario libre",
+          "event": [{
+            "listen": "prerequest",
+            "script": { "type": "text/javascript", "exec": ["const d = new Date(Date.now() + 86400000); d.setHours(10, 0, 0, 0); pm.collectionVariables.set('appointmentDate', d.toISOString().slice(0, 19));"] }
+          }, {
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": ["pm.test('Responde 201 Created', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('citaId', pm.response.json().id);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "RECEPCION" }],
+            "body": { "mode": "raw", "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"servicioId\": 1,\n  \"fechaHoraInicio\": \"{{appointmentDate}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/citas", "host": ["{{baseUrl}}"], "path": ["api", "citas"] }
+          }
+        },
+        {
+          "name": "CP-04 - Rechazar traslape de cita",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "RECEPCION" }],
+            "body": { "mode": "raw", "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"servicioId\": 1,\n  \"fechaHoraInicio\": \"{{appointmentDate}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/citas", "host": ["{{baseUrl}}"], "path": ["api", "citas"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atenciones",
+      "item": [{
+        "name": "Registrar atención clínica",
+        "request": {
+          "method": "POST",
+          "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "VETERINARIO" }],
+          "body": { "mode": "raw", "raw": "{\n  \"mascotaId\": 1,\n  \"veterinarioId\": 2,\n  \"motivo\": \"Control general\",\n  \"diagnostico\": \"Paciente estable\",\n  \"tratamiento\": \"Continuar observación\",\n  \"recetaMedica\": \"\"\n}", "options": { "raw": { "language": "json" } } },
+          "url": { "raw": "{{baseUrl}}/api/atenciones", "host": ["{{baseUrl}}"], "path": ["api", "atenciones"] }
+        }
+      }]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        { "name": "Listar productos", "request": { "method": "GET", "header": [{ "key": "X-Rol-Usuario", "value": "ADMIN" }], "url": { "raw": "{{baseUrl}}/api/productos", "host": ["{{baseUrl}}"], "path": ["api", "productos"] } } },
+        {
+          "name": "CP-05 - Rechazar salida superior al stock",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Responde 409 Conflict', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "ADMIN" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"SALIDA\",\n  \"cantidad\": 9999\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/movimientos", "host": ["{{baseUrl}}"], "path": ["api", "movimientos"] }
+          }
+        },
+        {
+          "name": "Registrar entrada de inventario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "X-Rol-Usuario", "value": "ADMIN" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 2,\n  \"tipo\": \"ENTRADA\",\n  \"cantidad\": 5\n}", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/movimientos", "host": ["{{baseUrl}}"], "path": ["api", "movimientos"] }
+          }
+        }
+      ]
+    }
+  ]
+}
