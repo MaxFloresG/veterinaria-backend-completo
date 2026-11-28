@@ -1,6 +1,6 @@
-# Backend del sistema de gestión veterinaria
+# Sistema web de gestión veterinaria
 
-API REST desarrollada con Java, Spring Boot, Spring Data JPA y MySQL. Expone operaciones para propietarios, mascotas, citas, atenciones clínicas, inventario y catálogos de servicios y veterinarios.
+Aplicación académica para gestionar las operaciones básicas de una clínica veterinaria. Integra una API REST desarrollada con Java y Spring Boot, una interfaz web en Angular y una base de datos MySQL.
 
 ## Requisitos
 
