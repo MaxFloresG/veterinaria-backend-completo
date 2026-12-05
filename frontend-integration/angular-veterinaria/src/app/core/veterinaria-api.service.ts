@@ -23,6 +23,13 @@ export class VeterinariaApiService {
   servicios(): Observable<Servicio[]> { return this.http.get<Servicio[]>(`${this.api}/servicios`, { headers: this.headers() }); }
   citas(): Observable<Cita[]> { return this.http.get<Cita[]>(`${this.api}/citas`, { headers: this.headers() }); }
   crearCita(body: { mascotaId: number; veterinarioId: number; servicioId: number; fechaHoraInicio: string }): Observable<Cita> { return this.http.post<Cita>(`${this.api}/citas`, body, { headers: this.headers() }); }
+    cancelarCita(id: number): Observable<Cita> {
+    return this.http.patch<Cita>(
+      `${this.api}/citas/${id}/cancelar`,
+      null,
+      { headers: this.headers() }
+    );
+  }
   atenciones(mascotaId?: number): Observable<Atencion[]> { let params = new HttpParams(); if (mascotaId) params = params.set('mascotaId', mascotaId); return this.http.get<Atencion[]>(`${this.api}/atenciones`, { headers: this.headers('VETERINARIO'), params }); }
   crearAtencion(body: { mascotaId: number; veterinarioId: number; motivo: string; diagnostico: string; tratamiento: string; recetaMedica: string }): Observable<Atencion> { return this.http.post<Atencion>(`${this.api}/atenciones`, body, { headers: this.headers('VETERINARIO') }); }
   productos(): Observable<Producto[]> { return this.http.get<Producto[]>(`${this.api}/productos`, { headers: this.headers('ADMIN') }); }

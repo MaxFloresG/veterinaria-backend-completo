@@ -1,0 +1,72 @@
+<section class="content-grid forms-grid">
+  <article class="panel">
+    <div class="panel-head"><div><h3>Registrar propietario</h3><p>Datos de contacto del responsable</p></div><span class="form-icon">♙</span></div>
+    <form (ngSubmit)="registrarPropietario()">
+      <div class="field-row">
+        <label>DNI *<input name="dni" [(ngModel)]="formPropietario.dni" required maxlength="12" placeholder="Ej. 45879632"></label>
+        <label>Nombres *<input name="nombres" [(ngModel)]="formPropietario.nombres" required placeholder="Nombres"></label>
+      </div>
+      <div class="field-row">
+        <label>Apellidos *<input name="apellidos" [(ngModel)]="formPropietario.apellidos" required placeholder="Apellidos"></label>
+        <label>Teléfono<input name="telefono" [(ngModel)]="formPropietario.telefono" placeholder="999 999 999"></label>
+      </div>
+      <label>Correo electrónico<input name="email" type="email" [(ngModel)]="formPropietario.email" placeholder="correo@ejemplo.com"></label>
+      <label>Dirección<input name="direccion" [(ngModel)]="formPropietario.direccion" placeholder="Dirección del propietario"></label>
+      <button class="primary" type="submit">＋ Registrar propietario</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head"><div><h3>Registrar mascota</h3><p>Asocia la mascota a un propietario</p></div><span class="form-icon">♡</span></div>
+    <form (ngSubmit)="registrarMascota()">
+      <div class="field-row">
+        <label>Nombre *<input name="petName" [(ngModel)]="formMascota.nombre" required placeholder="Nombre de la mascota"></label>
+        <label>Especie *
+          <select name="species" [(ngModel)]="formMascota.especie">
+            <option>Canino</option><option>Felino</option><option>Ave</option><option>Otro</option>
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label>Raza<input name="breed" [(ngModel)]="formMascota.raza" placeholder="Raza"></label>
+        <label>Propietario *
+          <select name="owner" [(ngModel)]="formMascota.propietarioId" required>
+            <option [ngValue]="0" disabled>Selecciona propietario</option>
+            @for (p of propietarios; track p.id) {
+              <option [ngValue]="p.id">{{ p.nombres }} {{ p.apellidos }} ({{ p.dni }})</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label>Edad (años)<input name="age" type="number" min="0" [(ngModel)]="formMascota.edadAnios"></label>
+        <label>Peso (kg)<input name="weight" type="number" min="0.1" step="0.1" [(ngModel)]="formMascota.pesoKg"></label>
+      </div>
+      <button class="primary" type="submit">＋ Registrar mascota</button>
+    </form>
+  </article>
+</section>
+
+<article class="panel list-panel">
+  <div class="panel-head"><div><h3>Pacientes registrados</h3><p>{{ mascotas.length }} mascotas en el sistema</p></div></div>
+  @if (mascotas.length) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>MASCOTA</th><th>ESPECIE / RAZA</th><th>EDAD</th><th>PESO</th><th>PROPIETARIO</th></tr></thead>
+        <tbody>
+          @for (m of mascotas; track m.id) {
+            <tr>
+              <td><strong>{{ m.nombre }}</strong></td>
+              <td>{{ m.especie }}<small class="subline">{{ m.raza || 'Sin raza indicada' }}</small></td>
+              <td>{{ m.edadAnios ?? '—' }} años</td>
+              <td>{{ m.pesoKg ?? '—' }} kg</td>
+              <td>{{ m.propietario?.nombres }} {{ m.propietario?.apellidos }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">Registra la primera mascota para verla aquí.</div>
+  }
+</article>
