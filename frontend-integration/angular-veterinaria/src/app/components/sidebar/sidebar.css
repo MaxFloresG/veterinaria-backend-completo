@@ -1,0 +1,20 @@
+:host { display: block; min-width: 0; }
+.sidebar { background:#fff;border-right:1px solid #e9ebf1;padding:28px 16px 18px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh }
+.brand { display:flex;gap:11px;align-items:center;font-weight:800;font-size:20px;color:#263248;padding:0 11px 38px;letter-spacing:-.6px }
+.brand-mark { background:#e7f5f1;color:#35a489;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:22px }
+.brand-light { color:#39a88e }
+.brand small { display:block;font-size:9px;color:#9ca6b7;letter-spacing:1.1px;margin-top:2px }
+.side-label { font-size:10px;letter-spacing:1.2px;color:#a8afbd;padding:0 13px 12px }
+.sidebar>button { border:0;background:transparent;color:#778196;text-align:left;padding:12px 13px;border-radius:9px;margin:2px 0;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer }
+.sidebar>button span { font-size:17px;margin-right:10px;color:#9aa4b5 }
+.sidebar>button.active { background:#eaf6f3;color:#29977e;font-weight:650 }
+.sidebar>button.active span { color:#29977e }
+.sidebar-bottom { margin-top:auto;border-top:1px solid #eef0f4;padding:18px 5px 0;display:flex;gap:10px;align-items:center;font-size:12px }
+.avatar { display:grid;place-items:center;background:#e8edf6;color:#50627f;font-weight:700;border-radius:50%;width:34px;height:34px;font-size:11px }
+.sidebar-bottom small { display:block;color:#9aa3b2;font-size:10px;margin-top:3px }
+.online { margin-left:auto;width:8px;height:8px;border-radius:50%;background:#44bd91 }
+@media (max-width:700px) {
+  .sidebar { position:relative;height:auto;min-height:unset;padding:15px;display:grid;grid-template-columns:1fr 1fr }
+  .brand { grid-column:1/-1;padding:0 7px 15px }
+  .side-label, .sidebar-bottom { display:none }
+}

@@ -1,0 +1,75 @@
+<section class="welcome">
+  <div>
+    <span class="eyebrow">{{ fechaActual }}</span>
+    <h2>Hola, Max <span>👋</span></h2>
+    <p>Este es el resumen de actividad de tu clínica.</p>
+  </div>
+  <div class="welcome-icon">🐾</div>
+</section>
+
+<section class="stats">
+  <article class="stat-card">
+    <span class="stat-icon lavender">♡</span>
+    <div><small>Mascotas registradas</small><strong>{{ mascotas.length }}</strong><span class="stat-note">Pacientes activos</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon mint">▦</span>
+    <div><small>Citas registradas</small><strong>{{ citas.length }}</strong><span class="stat-note">Agenda de la clínica</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon peach">▤</span>
+    <div><small>Atenciones clínicas</small><strong>{{ atenciones.length }}</strong><span class="stat-note">Historias registradas</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon yellow">!</span>
+    <div><small>Alertas de inventario</small><strong>{{ alertas }}</strong><span class="stat-note">Productos en nivel mínimo</span></div>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel">
+    <div class="panel-head">
+      <div><h3>Próximas citas</h3><p>Reservas registradas en el sistema</p></div>
+      <button class="text-button" (click)="cambiar('citas')">Ver agenda →</button>
+    </div>
+
+    @if (citas.length) {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>CÓDIGO</th><th>MASCOTA</th><th>VETERINARIO</th><th>FECHA Y HORA</th><th>ESTADO</th></tr></thead>
+          <tbody>
+            @for (c of citas; track c.id) {
+              <tr>
+                <td class="code">{{ c.codigoReserva }}</td>
+                <td><strong>{{ c.mascota?.nombre }}</strong><small class="subline">{{ c.mascota?.especie }}</small></td>
+                <td>{{ c.veterinario?.nombres }} {{ c.veterinario?.apellidos }}</td>
+                <td>{{ c.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td><span class="pill" [class.green]="c.estado === 'PROGRAMADA'" [class.red]="c.estado === 'CANCELADA'">{{ c.estado }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty">Todavía no hay citas registradas.</div>
+    }
+  </article>
+
+  <article class="panel stock-panel">
+    <div class="panel-head">
+      <div><h3>Inventario</h3><p>Estado de productos</p></div>
+      <button class="text-button" (click)="cambiar('inventario')">Ver todo →</button>
+    </div>
+
+    @for (p of productos; track p.id) {
+      <div class="stock-row">
+        <span class="product-dot">✚</span>
+        <div class="product-info"><strong>{{ p.nombre }}</strong><small>Stock mínimo: {{ p.stockMinimo }}</small></div>
+        <span class="pill" [class.red]="stockBajo(p)" [class.green]="!stockBajo(p)">{{ p.stockActual }} un.</span>
+      </div>
+    }
+    @if (!productos.length) {
+      <div class="empty">No hay productos.</div>
+    }
+  </article>
+</section>

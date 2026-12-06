@@ -1,0 +1,43 @@
+<article class="panel form-panel">
+  <div class="panel-head"><div><h3>Registrar movimiento</h3><p>Las salidas respetan el stock disponible</p></div><span class="form-icon">▣</span></div>
+  <form class="wide-form" (ngSubmit)="registrarMovimiento()">
+    <label>Producto *
+      <select name="product" [(ngModel)]="formMovimiento.productoId" required>
+        <option [ngValue]="0" disabled>Selecciona producto</option>
+        @for (p of productos; track p.id) { <option [ngValue]="p.id">{{ p.nombre }} · stock {{ p.stockActual }}</option> }
+      </select>
+    </label>
+    <label>Tipo de movimiento *
+      <select name="movementType" [(ngModel)]="formMovimiento.tipo">
+        <option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option>
+      </select>
+    </label>
+    <label>Cantidad *<input name="quantity" type="number" min="1" [(ngModel)]="formMovimiento.cantidad" required></label>
+    <button class="primary" type="submit">Registrar movimiento</button>
+  </form>
+</article>
+
+<article class="panel list-panel">
+  <div class="panel-head"><div><h3>Productos</h3><p>{{ productos.length }} productos en inventario</p></div></div>
+  @if (productos.length) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>PRODUCTO</th><th>DESCRIPCIÓN</th><th>STOCK ACTUAL</th><th>STOCK MÍNIMO</th><th>PRECIO UNITARIO</th><th>ESTADO</th></tr></thead>
+        <tbody>
+          @for (p of productos; track p.id) {
+            <tr>
+              <td><strong>{{ p.nombre }}</strong></td>
+              <td>{{ p.descripcion || '—' }}</td>
+              <td>{{ p.stockActual }}</td>
+              <td>{{ p.stockMinimo }}</td>
+              <td>{{ p.precioUnitario | currency:'PEN':'S/ ' }}</td>
+              <td><span class="pill" [class.red]="stockBajo(p)" [class.green]="!stockBajo(p)">{{ stockBajo(p) ? 'Stock bajo' : 'Disponible' }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">No hay productos registrados.</div>
+  }
+</article>
