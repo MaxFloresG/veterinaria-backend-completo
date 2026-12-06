@@ -1,0 +1,79 @@
+<article class="panel form-panel">
+        <div class="panel-head"><div><h3>Agendar cita</h3><p>El sistema valida la disponibilidad del veterinario</p></div><span class="form-icon">▦</span></div>
+        <form class="wide-form" (ngSubmit)="agendarCita()">
+          <label>Mascota *
+            <select name="appointmentPet" [(ngModel)]="formCita.mascotaId" required>
+              <option [ngValue]="0" disabled>Selecciona mascota</option>
+              @for (m of mascotas; track m.id) {
+                <option [ngValue]="m.id">{{ m.nombre }} · {{ m.propietario?.nombres }} {{ m.propietario?.apellidos }}</option>
+              }
+            </select>
+          </label>
+          <label>Veterinario *
+            <select name="vet" [(ngModel)]="formCita.veterinarioId" required>
+              <option [ngValue]="0" disabled>Selecciona veterinario</option>
+              @for (v of veterinarios; track v.id) {
+                <option [ngValue]="v.id">{{ v.nombres }} {{ v.apellidos }} · {{ v.especialidad }}</option>
+              }
+            </select>
+          </label>
+          <label>Servicio *
+            <select name="service" [(ngModel)]="formCita.servicioId" required>
+              <option [ngValue]="0" disabled>Selecciona servicio</option>
+              @for (s of servicios; track s.id) {
+                <option [ngValue]="s.id">{{ s.nombre }} · S/ {{ s.precio }}</option>
+              }
+            </select>
+          </label>
+          <label>Fecha y hora *<input name="date" type="datetime-local" [(ngModel)]="formCita.fechaHoraInicio" required></label>
+          <button class="primary" type="submit">Agendar cita</button>
+        </form>
+      </article>
+
+      <article class="panel list-panel">
+        <div class="panel-head"><div><h3>Agenda</h3><p>{{ citas.length }} reservas registradas</p></div></div>
+        @if (citas.length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+  <tr>
+    <th>CÓDIGO</th>
+    <th>MASCOTA</th>
+    <th>SERVICIO</th>
+    <th>VETERINARIO</th>
+    <th>FECHA Y HORA</th>
+    <th>ESTADO</th>
+    <th>ACCIONES</th>
+  </tr>
+</thead>
+              <tbody>
+                @for (c of citas; track c.id) {
+                  <tr>
+                    <td class="code">{{ c.codigoReserva }}</td>
+                    <td>{{ c.mascota?.nombre }}</td>
+                    <td>{{ c.servicio?.nombre }}</td>
+                    <td>{{ c.veterinario?.nombres }} {{ c.veterinario?.apellidos }}</td>
+                    <td>{{ c.fechaHoraInicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td><span class="pill" [class.green]="c.estado === 'PROGRAMADA'" [class.red]="c.estado === 'CANCELADA'">{{ c.estado }}</span></td>
+                 <td>
+  <button class="text-button" type="button"
+          (click)="verConstancia(c)">
+    Ver constancia
+  </button>
+
+  @if (c.estado === 'PROGRAMADA') {
+    <button class="cancel-button" type="button"
+            (click)="cancelarCita(c)">
+      Cancelar cita
+    </button>
+  }
+</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="empty">No hay citas todavía.</div>
+        }
+      </article>

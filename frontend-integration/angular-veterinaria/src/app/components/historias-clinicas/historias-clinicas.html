@@ -1,0 +1,46 @@
+<article class="panel form-panel">
+  <div class="panel-head"><div><h3>Registrar atención clínica</h3><p>La atención quedará asociada al historial de la mascota</p></div><span class="form-icon">▤</span></div>
+  <form class="wide-form" (ngSubmit)="registrarAtencion()">
+    <label>Mascota *
+      <select name="clinicalPet" [(ngModel)]="formAtencion.mascotaId" required>
+        <option [ngValue]="0" disabled>Selecciona mascota</option>
+        @for (m of mascotas; track m.id) { <option [ngValue]="m.id">{{ m.nombre }} · {{ m.especie }}</option> }
+      </select>
+    </label>
+    <label>Veterinario *
+      <select name="clinicalVet" [(ngModel)]="formAtencion.veterinarioId" required>
+        <option [ngValue]="0" disabled>Selecciona veterinario</option>
+        @for (v of veterinarios; track v.id) { <option [ngValue]="v.id">{{ v.nombres }} {{ v.apellidos }}</option> }
+      </select>
+    </label>
+    <label>Motivo *<input name="reason" [(ngModel)]="formAtencion.motivo" required placeholder="Motivo de consulta"></label>
+    <label>Diagnóstico *<input name="diagnosis" [(ngModel)]="formAtencion.diagnostico" required placeholder="Diagnóstico"></label>
+    <label>Tratamiento *<textarea name="treatment" [(ngModel)]="formAtencion.tratamiento" required rows="2" placeholder="Tratamiento indicado"></textarea></label>
+    <label>Receta médica<textarea name="prescription" [(ngModel)]="formAtencion.recetaMedica" rows="2" placeholder="Indicaciones (opcional)"></textarea></label>
+    <button class="primary" type="submit">Guardar atención</button>
+  </form>
+</article>
+
+<article class="panel list-panel">
+  <div class="panel-head"><div><h3>Atenciones registradas</h3><p>{{ atenciones.length }} historias clínicas</p></div></div>
+  @if (atenciones.length) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>FECHA</th><th>MASCOTA</th><th>VETERINARIO</th><th>MOTIVO</th><th>DIAGNÓSTICO</th></tr></thead>
+        <tbody>
+          @for (a of atenciones; track a.id) {
+            <tr>
+              <td>{{ a.fechaAtencion | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ a.mascota?.nombre }}</td>
+              <td>{{ a.veterinario?.nombres }} {{ a.veterinario?.apellidos }}</td>
+              <td>{{ a.motivo }}</td>
+              <td>{{ a.diagnostico }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="empty">No hay atenciones registradas.</div>
+  }
+</article>

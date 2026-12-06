@@ -1,0 +1,102 @@
+<div class="constancia-overlay">
+    <section class="constancia"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="titulo-constancia">
+
+      <div class="constancia-header">
+        <span class="brand-mark">✚</span>
+        <div>
+          <h2>Vet<span class="brand-light">Care</span></h2>
+          <small>CLÍNICA VETERINARIA</small>
+        </div>
+      </div>
+
+      <h2 id="titulo-constancia" class="constancia-titulo">
+        CONSTANCIA DE CITA
+      </h2>
+
+      <div class="constancia-codigo">
+        {{ cita.codigoReserva }}
+      </div>
+
+      <div class="constancia-datos">
+
+        <div>
+          <strong>Propietario:</strong>
+          <span>
+            {{ cita.mascota?.propietario?.nombres }}
+            {{ cita.mascota?.propietario?.apellidos }}
+          </span>
+        </div>
+
+        <div>
+          <strong>Mascota:</strong>
+          <span>{{ cita.mascota?.nombre }}</span>
+        </div>
+
+        <div>
+          <strong>Especie:</strong>
+          <span>{{ cita.mascota?.especie }}</span>
+        </div>
+
+        <div>
+          <strong>Veterinario:</strong>
+          <span>
+            {{ cita.veterinario?.nombres }}
+            {{ cita.veterinario?.apellidos }}
+          </span>
+        </div>
+
+        <div>
+          <strong>Servicio:</strong>
+          <span>{{ cita.servicio?.nombre }}</span>
+        </div>
+
+        <div>
+          <strong>Fecha:</strong>
+          <span>
+            {{ cita.fechaHoraInicio | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+
+        <div>
+          <strong>Hora:</strong>
+          <span>
+            {{ cita.fechaHoraInicio | date:'HH:mm' }}
+          </span>
+        </div>
+
+        <div>
+          <strong>Costo referencial:</strong>
+          <span>
+            {{ cita.servicio?.precio | currency:'PEN':'S/ ':'1.2-2' }}
+          </span>
+        </div>
+
+        <div>
+          <strong>Estado:</strong>
+          <span>{{ cita.estado }}</span>
+        </div>
+
+      </div>
+
+      <p class="constancia-nota">
+        Esta constancia acredita el registro de una cita
+        veterinaria. No constituye una boleta ni factura.
+      </p>
+
+      <div class="constancia-botones">
+        <button class="primary" type="button"
+                (click)="imprimirConstancia()">
+          Imprimir constancia
+        </button>
+
+        <button class="secondary-button" type="button"
+                (click)="cerrarConstancia()">
+          Cerrar
+        </button>
+      </div>
+
+    </section>
+  </div>

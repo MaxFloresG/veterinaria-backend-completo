@@ -1,0 +1,19 @@
+<aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">✚</span>
+      <span>Vet<span class="brand-light">Care</span><small>CLÍNICA VETERINARIA</small></span>
+    </div>
+
+    <div class="side-label">GESTIÓN</div>
+    <button [class.active]="seccion === 'inicio'" (click)="cambiar('inicio')"><span>⌂</span> Resumen</button>
+    <button [class.active]="seccion === 'pacientes'" (click)="cambiar('pacientes')"><span>♡</span> Propietarios y mascotas</button>
+    <button [class.active]="seccion === 'citas'" (click)="cambiar('citas')"><span>▦</span> Citas</button>
+    <button [class.active]="seccion === 'historias'" (click)="cambiar('historias')"><span>▤</span> Historias clínicas</button>
+    <button [class.active]="seccion === 'inventario'" (click)="cambiar('inventario')"><span>▣</span> Inventario</button>
+
+    <div class="sidebar-bottom">
+      <div class="avatar">MF</div>
+      <div><strong>Max Flores</strong><small>Administrador</small></div>
+      <span class="online"></span>
+    </div>
+  </aside>
