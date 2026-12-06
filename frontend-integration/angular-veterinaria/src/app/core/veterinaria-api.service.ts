@@ -12,7 +12,10 @@ export interface Atencion { id: number; mascota: Mascota; veterinario: Veterinar
 
 @Injectable({ providedIn: 'root' })
 export class VeterinariaApiService {
-  private readonly api = 'http://localhost:8080/api';
+  private readonly api =
+  ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:8080/api'
+    : 'https://veterinaria-backend-completo-production.up.railway.app/api';
   constructor(private readonly http: HttpClient) {}
   private headers(rol = 'RECEPCION'): HttpHeaders { return new HttpHeaders({ 'X-Rol-Usuario': rol }); }
   propietarios(): Observable<Propietario[]> { return this.http.get<Propietario[]>(`${this.api}/propietarios`, { headers: this.headers() }); }
